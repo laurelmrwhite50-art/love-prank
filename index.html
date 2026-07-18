@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>System Update</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+}
+
+body{
+
+background:
+radial-gradient(circle at top,#2b0000,#000 75%);
+
+font-family:Poppins,sans-serif;
+overflow:hidden;
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+color:white;
+
+}
+
+canvas{
+
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+z-index:-1;
+opacity:.18;
+
+}
+
+#terminal{
+
+width:90%;
+max-width:650px;
+
+background:rgba(0,0,0,.55);
+
+border:1px solid rgba(255,60,60,.5);
+
+backdrop-filter:blur(14px);
+
+padding:30px;
+
+border-radius:18px;
+
+box-shadow:
+0 0 35px rgba(255,0,0,.25);
+
+}
+
+#terminalTitle{
+
+display:flex;
+justify-content:space-between;
+margin-bottom:25px;
+font-weight:600;
+color:#ff8080;
+
+}
+
+#output{
+
+white-space:pre-wrap;
+
+font-family:Consolas,monospace;
+
+line-height:1.8;
+
+font-size:15px;
+
+color:#f5f5f5;
+
+}
+
+.blink{
+
+animation:blink 1s infinite;
+
+}
+
+@keyframes blink{
+
+50%{opacity:0;}
+
+}
+
+#progressBox{
+
+margin-top:30px;
+
+width:100%;
+
+height:18px;
+
+background:#330000;
+
+border-radius:20px;
+
+overflow:hidden;
+
+display:none;
+
+}
+
+#progress{
+
+width:0;
+
+height:100%;
+
+background:linear-gradient(90deg,#ff0000,#ff8b8b);
+
+}
+
+#percent{
+
+margin-top:10px;
+
+text-align:right;
+
+color:#ff9b9b;
+
+font-size:13px;
+
+display:none;
+
+}
+
+#reveal{
+
+display:none;
+
+text-align:center;
+
+width:90%;
+
+max-width:700px;
+
+background:rgba(255,255,255,.08);
+
+backdrop-filter:blur(16px);
+
+border-radius:25px;
+
+padding:40px;
+
+box-shadow:0 25px 70px rgba(0,0,0,.45);
+
+animation:show 1s ease;
+
+}
+
+@keyframes show{
+
+from{
+
+opacity:0;
+transform:translateY(50px);
+
+}
+
+to{
+
+opacity:1;
+transform:translateY(0);
+
+}
+
+}
+
+#reveal img{
+
+width:220px;
+
+height:220px;
+
+object-fit:cover;
+
+border-radius:50%;
+
+border:5px solid #ff2c2c;
+
+box-shadow:
+0 0 35px #ff3c3c;
+
+animation:heartbeat 1.5s infinite;
+
+}
+
+@keyframes heartbeat{
+
+0%,100%{
+
+transform:scale(1);
+
+}
+
+50%{
+
+transform:scale(1.08);
+
+}
+
+}
+
+#reveal h1{
+
+margin-top:30px;
+
+font-size:38px;
+
+color:#fff;
+
+text-shadow:
+0 0 10px red,
+0 0 25px red;
+
+}
+
+#reveal p{
+
+margin-top:20px;
+
+font-size:18px;
+
+line-height:1.8;
+
+color:#eee;
+
+}
+
+.signature{
+
+margin-top:25px;
+
+font-weight:bold;
+
+color:#ff8080;
+
+letter-spacing:1px;
+
+}
+
+.heart{
+
+position:fixed;
+
+font-size:24px;
+
+color:#ff4d6d;
+
+animation:float 6s linear forwards;
+
+pointer-events:none;
+
+}
+
+@keyframes float{
+
+from{
+
+transform:translateY(0) scale(.6);
+
+opacity:1;
+
+}
+
+to{
+
+transform:translateY(-900px) scale(1.5);
+
+opacity:0;
+
+}
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<canvas id="matrix"></canvas>
+
+<div id="terminal">
+
+<div id="terminalTitle">
+
+<span>REMOTE TERMINAL</span>
+
+<span>CONNECTED</span>
+
+</div>
+
+<div id="output"></div><span class="blink">█</span>
+
+<div id="progressBox">
+
+<div id="progress"></div>
+
+</div>
+
+<div id="percent">0%</div>
+
+</div>
+
+<div id="reveal">
+
+<img src="stacy.jpg" alt="Stacy">
+
+<h1>I Love You Stacy ❤️</h1>
+
+<p>
+
+Relax 😂<br>
+
+Nothing was hacked.<br>
+
+This was only a surprise made with love.
+
+</p>
+
+<div class="signature">
+
+— Laurel Mr White 💌
+
+</div>
+
+</div>
+<script>
+
+const canvas=document.getElementById("matrix");
+const ctx=canvas.getContext("2d");
+
+canvas.width=window.innerWidth;
+canvas.height=window.innerHeight;
+
+const letters="01ABCDEFGHIJKLMNOPQRSTUVWXYZ#$%&@LOVE❤".split("");
+
+const fontSize=16;
+
+const columns=Math.floor(canvas.width/fontSize);
+
+const drops=[];
+
+for(let i=0;i<columns;i++){
+
+drops[i]=1;
+
+}
+
+function drawMatrix(){
+
+ctx.fillStyle="rgba(0,0,0,.08)";
+ctx.fillRect(0,0,canvas.width,canvas.height);
+
+ctx.fillStyle="#ff2d2d";
+
+ctx.font=fontSize+"px monospace";
+
+for(let i=0;i<drops.length;i++){
+
+const text=letters[Math.floor(Math.random()*letters.length)];
+
+ctx.fillText(text,i*fontSize,drops[i]*fontSize);
+
+if(drops[i]*fontSize>canvas.height&&Math.random()>.975){
+
+drops[i]=0;
+
+}
+
+drops[i]++;
+
+}
+
+}
+
+setInterval(drawMatrix,40);
+
+window.onresize=()=>{
+
+canvas.width=window.innerWidth;
+canvas.height=window.innerHeight;
+
+};
+
+const output=document.getElementById("output");
+
+const lines=[
+
+"> Booting remote terminal...",
+"> Establishing encrypted connection...",
+"> Connection secured",
+"> Scanning target device...",
+"> Reading contacts...",
+"> 321 contacts found",
+"> Reading gallery...",
+"> 1,204 photos located",
+"> Decrypting private messages...",
+"> Access granted",
+"> AI analysis running...",
+"> Looking for owner's true love...",
+"> Match detected...",
+"> Identity confirmed...",
+"> Stacy ❤",
+"> Preparing final reveal..."
+
+];
+
+let line=0;
+
+function typeText(){
+
+if(line>=lines.length){
+
+setTimeout(startProgress,600);
+
+return;
+
+}
+
+let text=lines[line];
+
+let char=0;
+
+const timer=setInterval(()=>{
+
+output.innerHTML+=text.charAt(char);
+
+char++;
+
+if(char>=text.length){
+
+clearInterval(timer);
+
+output.innerHTML+="<br>";
+
+line++;
+
+setTimeout(typeText,180);
+
+}
+
+},28);
+
+}
+
+setTimeout(typeText,800);
+function startProgress(){
+
+const progressBox=document.getElementById("progressBox");
+const progress=document.getElementById("progress");
+const percent=document.getElementById("percent");
+
+progressBox.style.display="block";
+percent.style.display="block";
+
+let value=0;
+
+const loading=setInterval(()=>{
+
+value++;
+
+progress.style.width=value+"%";
+percent.innerHTML=value+"%";
+
+if(value>=100){
+
+clearInterval(loading);
+
+setTimeout(showReveal,700);
+
+}
+
+},35);
+
+}
+
+function showReveal(){
+
+document.getElementById("terminal").style.display="none";
+
+document.getElementById("reveal").style.display="block";
+
+createHearts();
+
+setInterval(createHearts,1200);
+
+playSuccessSound();
+
+}
+
+function createHearts(){
+
+for(let i=0;i<12;i++){
+
+const heart=document.createElement("div");
+
+heart.className="heart";
+
+heart.innerHTML=Math.random()>.5?"❤":"💖";
+
+heart.style.left=Math.random()*window.innerWidth+"px";
+
+heart.style.bottom="-40px";
+
+heart.style.fontSize=(18+Math.random()*30)+"px";
+
+heart.style.animationDuration=(4+Math.random()*3)+"s";
+
+document.body.appendChild(heart);
+
+setTimeout(()=>{
+
+heart.remove();
+
+},7000);
+
+}
+
+}
+
+let audioCtx;
+
+function beep(freq,time){
+
+if(!audioCtx){
+
+audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+
+}
+
+const osc=audioCtx.createOscillator();
+const gain=audioCtx.createGain();
+
+osc.type="sine";
+osc.frequency.value=freq;
+
+gain.gain.value=.04;
+
+osc.connect(gain);
+gain.connect(audioCtx.destination);
+
+osc.start();
+
+osc.stop(audioCtx.currentTime+time);
+
+}
+
+function playSuccessSound(){
+
+beep(520,.15);
+
+setTimeout(()=>beep(650,.15),180);
+
+setTimeout(()=>beep(780,.25),360);
+
+}
+function flashScreen(){
+
+const flash=document.createElement("div");
+
+flash.style.position="fixed";
+flash.style.left="0";
+flash.style.top="0";
+flash.style.width="100%";
+flash.style.height="100%";
+flash.style.background="white";
+flash.style.opacity=".9";
+flash.style.zIndex="9999";
+flash.style.transition="opacity .8s";
+
+document.body.appendChild(flash);
+
+setTimeout(()=>{
+
+flash.style.opacity="0";
+
+},100);
+
+setTimeout(()=>{
+
+flash.remove();
+
+},900);
+
+}
+
+function createSparkle(){
+
+const s=document.createElement("div");
+
+s.innerHTML="✨";
+
+s.style.position="fixed";
+s.style.left=Math.random()*window.innerWidth+"px";
+s.style.top=Math.random()*window.innerHeight+"px";
+s.style.fontSize=(10+Math.random()*20)+"px";
+s.style.pointerEvents="none";
+s.style.opacity="1";
+s.style.transition="all 2s ease";
+s.style.zIndex="999";
+
+document.body.appendChild(s);
+
+setTimeout(()=>{
+
+s.style.transform="translateY(-60px) scale(1.8)";
+s.style.opacity="0";
+
+},50);
+
+setTimeout(()=>{
+
+s.remove();
+
+},2000);
+
+}
+
+setInterval(()=>{
+
+if(document.getElementById("reveal").style.display=="block"){
+
+createSparkle();
+
+}
+
+},250);
+
+document.addEventListener("click",e=>{
+
+if(document.getElementById("reveal").style.display!="block") return;
+
+const heart=document.createElement("div");
+
+heart.className="heart";
+heart.innerHTML="💖";
+heart.style.left=e.clientX+"px";
+heart.style.top=e.clientY+"px";
+heart.style.bottom="auto";
+
+document.body.appendChild(heart);
+
+setTimeout(()=>heart.remove(),6000);
+
+});
+
+const title=document.querySelector("#reveal h1");
+
+setInterval(()=>{
+
+if(document.getElementById("reveal").style.display=="block"){
+
+title.style.textShadow=
+"0 0 15px #ff0000,0 0 35px #ff4d4d,0 0 60px #ff9999";
+
+setTimeout(()=>{
+
+title.style.textShadow=
+"0 0 8px red,0 0 20px red";
+
+},500);
+
+}
+
+},1000);
+
+const oldReveal=showReveal;
+
+showReveal=function(){
+
+flashScreen();
+
+setTimeout(()=>{
+
+oldReveal();
+
+},450);
+
+}
+
+if(window.innerWidth<600){
+
+document.querySelector("#terminal").style.padding="20px";
+
+document.querySelector("#reveal img").style.width="170px";
+document.querySelector("#reveal img").style.height="170px";
+
+document.querySelector("#reveal h1").style.fontSize="28px";
+
+document.querySelector("#reveal p").style.fontSize="16px";
+
+}
+// Smooth reveal entrance
+const reveal = document.getElementById("reveal");
+
+const observer = new MutationObserver(() => {
+    if (reveal.style.display === "block") {
+        reveal.animate(
+            [
+                { opacity: 0, transform: "translateY(40px) scale(.9)" },
+                { opacity: 1, transform: "translateY(0) scale(1)" }
+            ],
+            {
+                duration: 900,
+                easing: "ease-out",
+                fill: "forwards"
+            }
+        );
+    }
+});
+
+observer.observe(reveal,{
+    attributes:true,
+    attributeFilter:["style"]
+});
+
+// Disable text selections
+document.addEventListener("selectstart",e=>e.preventDefault());
+
+// Disable right click (optional)
+document.addEventListener("contextmenu",e=>e.preventDefault());
+
+// Prevent dragging the image
+document.addEventListener("dragstart",e=>e.preventDefault());
+
+</script>
+
+</body>
+</html>
